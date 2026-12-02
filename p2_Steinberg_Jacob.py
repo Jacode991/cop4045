@@ -12,7 +12,7 @@ from p1_Steinberg_Jacob import rnd_gen
 
 def gen_rndtup(m: int) -> Iterator[tuple[int, int]]:
 
-    numbers - rnd_gen(1, -1)
+    numbers = rnd_gen(1, -1)
 
     while True:
         a = next(numbers) % m
