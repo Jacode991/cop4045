@@ -11,6 +11,10 @@ import numpy as np
 from PIL import Image
 
 
+def image_load(filename: str) -> np.ndarray:
+    return plt.imread(filename)
+
+
 def convert_bw(img: np.ndarray) -> np.ndarray:
 
     average = np.mean(img, axis=2).astype(np.uint8)
@@ -19,43 +23,41 @@ def convert_bw(img: np.ndarray) -> np.ndarray:
 
 def image_gen(filename: str, steps: int) -> Iterator[np.ndarray]:
 
-    if steps < 1:
-        raise ValueError('Steps mmust be positive.')
+    if steps < 2:
+        raise ValueError('At least 2 steps are required.')
 
-    with Image.open(filename) as image:
-        original = np.array(image.convert('RGB'), dtype=np.uint8)
+    img1 = image_load(filename)
+    img2 = convert_bw(img1)
 
-    bw = convert_bw(original)
+    svalues = np.hstack([np.linspace(0.0, 1.0, steps),
+                         np.linspace(1.0, 0.0, steps)])
+    images = [np.uint8(img1 * (1.0 - s) + img2 * s) for s in svalues]
 
-    color = original.astype(float)
-    grey = bw.astype(float)
-    foward = np.linspace(0, 1, steps + 1)
-    backward = np.linspace(1, 0, steps + 1)[1:]
-
-    for alpha in np.concatenate((foward, backward)):
-        frame = (1 - alpha) * color + alpha * gray
-        yield np.rint(frame).astype(np.uint8)
+    while True:
+        for img in images:
+            yield img
 
 
 def main() -> None:
     if len(sys.argv) > 1:
         filenmame = sys.argv[1]
     else:
-        filename = input('Enter the color image filename: ')
+        filename = str(Path(__file__).with_name('florida-keys-800-480.jpg'))
 
-    steps = 60
-    fig, ax = plt.subplots()
-    ax.axis('off')
-    display = ax.imshow(next(image_gen(filename, steps)))
+    fig = plt.figure()
+    im = plt.imshow(image_load(filename), interpolation='none', animated=True)
+    imggen = image_gen(filename, steps=30)
 
-    def update(frame: np.ndarray) -> tuple:
-        display.set_data(frame)
-        return (display,)
+    def updatefig(*args: object) -> tuple[AxesImage, ...]:
+        """Updates the displayed image with the next frame."""
+        im.set_array(next(imggen))
+        return (im,)
 
-    animation = FuncAnimation(
-        fid, update, frames=lambda: image_gen(filename. steps),
-        interval=40, blit=True, repeat=True, cache_frame_data=False,
+    ani = animation.FuncAnimation(
+        fig, updatefig, interval=60, blit=False, cache_frame_data=False
     )
+    plt.title('Color to Black and White and Back')
+    plt.axis('off')
     plt.show()
 
 
