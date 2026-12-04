@@ -20,7 +20,7 @@ def convert_bw(img: np.ndarray) -> np.ndarray:
 def image_gen(filename: str, steps: int) -> Iterator[np.ndarray]:
 
     if steps < 1:
-        raise ValueError("Steps mmust be positive.')
+        raise ValueError('Steps mmust be positive.')
 
     with Image.open(filename) as image:
         original = np.array(image.convert('RGB'), dtype=np.uint8)
