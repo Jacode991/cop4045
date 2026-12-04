@@ -2,13 +2,15 @@
 # Jacob Steinberg
 # COP 4045 - Homework 4 - Problem 3: Fade to Black and White
 
+
 from collections.abc import Iterator
+from pathlib import Path
 import sys
 
+import matplotlib.animation as animation
+from matplotlib.image import AxesImage
 import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation
 import numpy as np
-from PIL import Image
 
 
 def image_load(filename: str) -> np.ndarray:
@@ -16,19 +18,19 @@ def image_load(filename: str) -> np.ndarray:
 
 
 def convert_bw(img: np.ndarray) -> np.ndarray:
-
     average = np.mean(img, axis=2).astype(np.uint8)
     return np.broadcast_to(average[:, :, np.newaxis], img.shape).copy()
 
 
-def image_gen(filename: str, steps: int) -> Iterator[np.ndarray]:
-
+def image_gen(filename: str, steps: int = 30) -> Iterator[np.ndarray]:
+    
     if steps < 2:
-        raise ValueError('At least 2 steps are required.')
+        raise ValueError('At least two steps are required.')
 
     img1 = image_load(filename)
     img2 = convert_bw(img1)
 
+    # Move from color to grayscale, then back to color.
     svalues = np.hstack([np.linspace(0.0, 1.0, steps),
                          np.linspace(1.0, 0.0, steps)])
     images = [np.uint8(img1 * (1.0 - s) + img2 * s) for s in svalues]
@@ -40,7 +42,7 @@ def image_gen(filename: str, steps: int) -> Iterator[np.ndarray]:
 
 def main() -> None:
     if len(sys.argv) > 1:
-        filenmame = sys.argv[1]
+        filename = sys.argv[1]
     else:
         filename = str(Path(__file__).with_name('florida-keys-800-480.jpg'))
 
@@ -49,7 +51,6 @@ def main() -> None:
     imggen = image_gen(filename, steps=30)
 
     def updatefig(*args: object) -> tuple[AxesImage, ...]:
-        """Updates the displayed image with the next frame."""
         im.set_array(next(imggen))
         return (im,)
 
