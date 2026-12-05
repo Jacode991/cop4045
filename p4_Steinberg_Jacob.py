@@ -18,7 +18,7 @@ def img_miniature(
         raise ValueError('Use an RGB uint8 image.')
 
     height = img.shape[0]
-    if not 3 <= len(levels) <= heightor len(set(levels)) < 3:
+    if not 3 <= len(levels) <= height or len(set(levels)) < 3:
         raise ValueError('Use at least three slices and three blur levels.')
     if any(size< 0 or (size != 0 and size % 2 == 0) for size in levels):
         raise ValueError('Use zero or positive odd blur grid sizes.')
